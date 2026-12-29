@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#26334d;--accent:#8ba5ff;--text:#eef3ff;--muted:#9aa9c4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#182746,#0b1020 55%);color:var(--text);font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:16px}
+.app{width:min(780px,100%);height:min(850px,94vh);min-height:540px;display:flex;flex-direction:column;background:#121a2df2;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 80px #0008}
+header{padding:17px 21px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#7c9cff,#b48cff);display:grid;place-items:center;font-size:22px}
+h1{font-size:18px;margin:0}.sub{color:var(--muted);font-size:12px}button{cursor:pointer;border:1px solid var(--line);color:var(--text);background:#1b2740;border-radius:12px;padding:9px 12px}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}
+#messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:16px}.msg{max-width:86%;padding:13px 16px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#1b2943;border:1px solid #2a3b5b;border-top-left-radius:5px}.user{align-self:flex-end;background:#405dba;border-top-right-radius:5px}.name{display:block;font-size:11px;color:#c4d2ee;margin-bottom:5px;font-weight:700}
+form{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--line);background:#10182a}input{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);outline:none;background:#0b1324;color:var(--text);font:inherit}input:focus{border-color:var(--accent)}.send{background:var(--accent);color:#081126;border:0;font-weight:800;padding:0 20px}
+.status{min-height:22px;padding:0 20px;color:var(--muted);font-size:12px}footer{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 12px}
+@media(max-width:520px){body{padding:0}.app{height:100vh;min-height:0;border-radius:0}.msg{max-width:94%}header{padding:14px}#messages{padding:16px}}
+</style></head>
+<body><main class="app">
+<header><div class="brand"><div class="logo">✦</div><div><h1>Nova AI</h1><div class="sub">Your friendly AI assistant</div></div></div><button id="clear" type="button">Clear chat</button></header>
+<section id="messages" aria-live="polite"><div class="msg bot"><span class="name">NOVA</span>Hey! I'm Nova. Ask me anything and I'll do my best to help. ✨</div></section>
+<div class="status" id="status" role="status"></div>
+<form id="chatForm"><input id="prompt" maxlength="2000" autocomplete="off" placeholder="Message Nova..." aria-label="Message Nova" required><button class="send" id="send" type="submit">Send ➤</button></form>
+<footer>Be kind. Don't share passwords, private information, or personal details.</footer>
+</main>
+<script>
+const messages=document.getElementById('messages'),input=document.getElementById('prompt'),form=document.getElementById('chatForm'),statusEl=document.getElementById('status'),send=document.getElementById('send');
+let history=[];
+function addMessage(text,who){const el=document.createElement('div');el.className='msg '+who;const label=document.createElement('span');label.className='name';label.textContent=who==='user'?'YOU':'NOVA';const body=document.createElement('span');body.textContent=text;el.append(label,body);messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
+form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;addMessage(text,'user');history.push({role:'user',content:text});input.value='';send.disabled=true;statusEl.textContent='Nova is thinking…';
+try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Something went wrong.');const answer=data.reply||'I could not create a reply. Please try again.';addMessage(answer,'bot');history.push({role:'assistant',content:answer});history=history.slice(-12);}
+catch(err){
+  const message = (err instanceof TypeError)
+    ? "I can't reach Nova's server. Make sure you started it with `npm start` and opened http://localhost:3000 (not the HTML file directly)."
+    : err.message;
+  addMessage(message,'bot');
+  history.pop();
+}
+finally{statusEl.textContent='';send.disabled=false;input.focus();}
+});
+document.getElementById('clear').addEventListener('click',()=>{history=[];messages.innerHTML='';addMessage('Chat cleared! What shall we talk about?','bot');statusEl.textContent='';});
+</script></body></html>
