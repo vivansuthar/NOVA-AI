@@ -1,40 +1,420 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nova AI</title>
-<style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#26334d;--accent:#8ba5ff;--text:#eef3ff;--muted:#9aa9c4}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#182746,#0b1020 55%);color:var(--text);font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:16px}
-.app{width:min(780px,100%);height:min(850px,94vh);min-height:540px;display:flex;flex-direction:column;background:#121a2df2;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 80px #0008}
-header{padding:17px 21px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#7c9cff,#b48cff);display:grid;place-items:center;font-size:22px}
-h1{font-size:18px;margin:0}.sub{color:var(--muted);font-size:12px}button{cursor:pointer;border:1px solid var(--line);color:var(--text);background:#1b2740;border-radius:12px;padding:9px 12px}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}
-#messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:16px}.msg{max-width:86%;padding:13px 16px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#1b2943;border:1px solid #2a3b5b;border-top-left-radius:5px}.user{align-self:flex-end;background:#405dba;border-top-right-radius:5px}.name{display:block;font-size:11px;color:#c4d2ee;margin-bottom:5px;font-weight:700}
-form{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--line);background:#10182a}input{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);outline:none;background:#0b1324;color:var(--text);font:inherit}input:focus{border-color:var(--accent)}.send{background:var(--accent);color:#081126;border:0;font-weight:800;padding:0 20px}
-.status{min-height:22px;padding:0 20px;color:var(--muted);font-size:12px}footer{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 12px}
-@media(max-width:520px){body{padding:0}.app{height:100vh;min-height:0;border-radius:0}.msg{max-width:94%}header{padding:14px}#messages{padding:16px}}
-</style></head>
-<body><main class="app">
-<header><div class="brand"><div class="logo">✦</div><div><h1>Nova AI</h1><div class="sub">Your friendly AI assistant</div></div></div><button id="clear" type="button">Clear chat</button></header>
-<section id="messages" aria-live="polite"><div class="msg bot"><span class="name">NOVA</span>Hey! I'm Nova. Ask me anything and I'll do my best to help. ✨</div></section>
-<div class="status" id="status" role="status"></div>
-<form id="chatForm"><input id="prompt" maxlength="2000" autocomplete="off" placeholder="Message Nova..." aria-label="Message Nova" required><button class="send" id="send" type="submit">Send ➤</button></form>
-<footer>Be kind. Don't share passwords, private information, or personal details.</footer>
-</main>
-<script>
-const messages=document.getElementById('messages'),input=document.getElementById('prompt'),form=document.getElementById('chatForm'),statusEl=document.getElementById('status'),send=document.getElementById('send');
-let history=[];
-function addMessage(text,who){const el=document.createElement('div');el.className='msg '+who;const label=document.createElement('span');label.className='name';label.textContent=who==='user'?'YOU':'NOVA';const body=document.createElement('span');body.textContent=text;el.append(label,body);messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
-form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;addMessage(text,'user');history.push({role:'user',content:text});input.value='';send.disabled=true;statusEl.textContent='Nova is thinking…';
-try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Something went wrong.');const answer=data.reply||'I could not create a reply. Please try again.';addMessage(answer,'bot');history.push({role:'assistant',content:answer});history=history.slice(-12);}
-catch(err){
-  const message = (err instanceof TypeError)
-    ? "I can't reach Nova's server. Make sure you started it with `npm start` and opened http://localhost:3000 (not the HTML file directly)."
-    : err.message;
-  addMessage(message,'bot');
-  history.pop();
-}
-finally{statusEl.textContent='';send.disabled=false;input.focus();}
-});
-document.getElementById('clear').addEventListener('click',()=>{history=[];messages.innerHTML='';addMessage('Chat cleared! What shall we talk about?','bot');statusEl.textContent='';});
-</script></body></html>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>NOVA AI</title>
+  <meta name="description" content="NOVA AI - Your friendly AI assistant">
+  <meta name="theme-color" content="#10101c">
+
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NOVA AI">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #10101c;
+      color: white;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 950px;
+      margin: auto;
+    }
+
+    header {
+      height: 72px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: #171727;
+      border-bottom: 1px solid #292940;
+    }
+
+    .logo {
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .status {
+      font-size: 11px;
+      color: #4ade80;
+      margin-top: 4px;
+    }
+
+    .status::before {
+      content: "● ";
+    }
+
+    .header-right {
+      margin-left: auto;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome {
+      text-align: center;
+      margin: auto 0;
+      padding: 25px 10px;
+    }
+
+    .welcome-icon {
+      font-size: 55px;
+      margin-bottom: 18px;
+    }
+
+    .welcome h2 {
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
+
+    .welcome p {
+      color: #aaa;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 23px;
+    }
+
+    .suggestion {
+      background: #202038;
+      border: 1px solid #383854;
+      color: #ddd;
+      padding: 11px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .suggestion:hover {
+      background: #343454;
+    }
+
+    .message {
+      max-width: 82%;
+      padding: 14px 16px;
+      border-radius: 17px;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7045db, #4267d5);
+      border-bottom-right-radius: 5px;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #202033;
+      border: 1px solid #34344b;
+      border-bottom-left-radius: 5px;
+    }
+
+    .typing {
+      color: #aaa;
+      font-size: 13px;
+      padding: 8px;
+    }
+
+    footer {
+      background: #171727;
+      border-top: 1px solid #292940;
+      padding: 15px;
+      padding-bottom: max(15px, env(safe-area-inset-bottom));
+    }
+
+    .input-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #25253a;
+      border: 1px solid #41415c;
+      border-radius: 16px;
+      padding: 7px 8px 7px 15px;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 14px;
+      font-family: inherit;
+      max-height: 120px;
+      padding: 10px 0;
+    }
+
+    textarea::placeholder {
+      color: #9292a8;
+    }
+
+    #send {
+      width: 43px;
+      height: 43px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #8b5cf6, #4775ed);
+      color: white;
+      font-size: 19px;
+      cursor: pointer;
+    }
+
+    #send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: #77778d;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 500px) {
+      header {
+        height: 65px;
+      }
+
+      .message {
+        max-width: 90%;
+      }
+
+      main {
+        padding: 16px 12px;
+      }
+
+      .welcome h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <header>
+      <div class="logo">N</div>
+
+      <div class="brand">
+        <h1>NOVA AI</h1>
+        <div class="status">Ready to help</div>
+      </div>
+
+      <div class="header-right">AI Assistant</div>
+    </header>
+
+    <main id="chat">
+
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">✦</div>
+
+        <h2>Welcome to NOVA AI</h2>
+
+        <p>
+          Your friendly AI assistant.<br>
+          Ask anything. Explore everything.
+        </p>
+
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Tell me an interesting fact">
+            Interesting facts
+          </button>
+
+          <button class="suggestion" data-prompt="Help me with my homework">
+            Homework help
+          </button>
+
+          <button class="suggestion" data-prompt="Write a creative story">
+            Write a story
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <footer>
+      <div class="input-area">
+        <textarea
+          id="message"
+          placeholder="Message NOVA AI..."
+          rows="1"
+        ></textarea>
+
+        <button id="send" aria-label="Send message">➤</button>
+      </div>
+
+      <div class="footer-note">
+        NOVA AI • Powered by Google Gemini
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("message");
+    const sendButton = document.getElementById("send");
+    const welcome = document.getElementById("welcome");
+
+    let messages = [];
+    let isLoading = false;
+
+    function addMessage(text, type) {
+      const bubble = document.createElement("div");
+
+      bubble.className = "message " + type;
+      bubble.textContent = text;
+
+      chat.appendChild(bubble);
+      chat.scrollTop = chat.scrollHeight;
+
+      return bubble;
+    }
+
+    async function sendMessage(customText) {
+      const text = (customText || input.value).trim();
+
+      if (!text || isLoading) return;
+
+      welcome.style.display = "none";
+      input.value = "";
+      input.style.height = "auto";
+
+      addMessage(text, "user");
+
+      messages.push({
+        role: "user",
+        content: text
+      });
+
+      isLoading = true;
+      sendButton.disabled = true;
+
+      const typing = addMessage("NOVA is thinking...", "typing");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            messages: messages
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Something went wrong.");
+        }
+
+        if (!data.reply) {
+          throw new Error("NOVA returned an empty response.");
+        }
+
+        typing.remove();
+
+        addMessage(data.reply, "bot");
+
+        messages.push({
+          role: "assistant",
+          content: data.reply
+        });
+
+      } catch (error) {
+        typing.remove();
+
+        addMessage(
+          "Sorry! I couldn't connect to NOVA AI.\n\n" +
+          error.message +
+          "\n\nPlease try again.",
+          "bot"
+        );
+
+        messages.pop();
+
+      } finally {
+        isLoading = false;
+        sendButton.disabled = false;
+        input.focus();
+      }
+    }
+
+    sendButton.addEventListener("click", () => {
+      sendMessage();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height =
+        Math.min(input.scrollHeight, 120) + "px";
+    });
+
+    document.querySelectorAll(".suggestion").forEach(button => {
+      button.addEventListener("click", () => {
+        sendMessage(button.dataset.prompt);
+      });
+    });
+  </script>
+</body>
+</html>
