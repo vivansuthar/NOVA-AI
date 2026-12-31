@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "NOVA AI",
+  "short_name": "NOVA",
+  "description": "NOVA AI - Your friendly AI assistant",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "any",
+  "scope": "/",
+  "start_url": "/",
+  "background_color": "#10101c",
+  "theme_color": "#10101c"
+}
