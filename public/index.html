@@ -2,975 +2,589 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA AI</title>
-<meta name="description" content="NOVA AI - Your friendly AI assistant">
-<meta name="theme-color" content="#10101c">
-<link rel="manifest" href="/manifest.json">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090f">
+  <title>NOVA AI</title>
 
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-body{
-  font-family:Arial,sans-serif;
-  background:#10101c;
-  color:#fff;
-  height:100dvh;
-  overflow:hidden
-}
+  <style>
+    * { box-sizing: border-box; }
 
-.app{
-  display:flex;
-  flex-direction:column;
-  height:100dvh;
-  max-width:950px;
-  margin:auto
-}
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: #09090f;
+      color: #f5f5fa;
+      min-height: 100vh;
+    }
 
-header{
-  height:72px;
-  padding:0 18px;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  background:#171727;
-  border-bottom:1px solid #292940
-}
+    button, textarea { font: inherit; }
 
-.logo{
-  width:43px;
-  height:43px;
-  border-radius:14px;
-  background:linear-gradient(135deg,#8b5cf6,#3b82f6);
-  display:grid;
-  place-items:center;
-  font-size:22px;
-  font-weight:bold
-}
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-.brand h1{font-size:20px;letter-spacing:2px}
-.status{font-size:11px;color:#4ade80;margin-top:4px}
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 38px 28px;
+      background: #12121c;
+      border: 1px solid #28283a;
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 20px 70px #0007;
+    }
 
-.header-right{
-  margin-left:auto;
-  display:flex;
-  align-items:center;
-  gap:10px
-}
+    .logo {
+      font-size: 38px;
+      font-weight: 850;
+      letter-spacing: 5px;
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      color: transparent;
+      background-clip: text;
+    }
 
-button{cursor:pointer}
+    .subtitle {
+      color: #9999ae;
+      margin: 12px 0 28px;
+      line-height: 1.5;
+    }
 
-.small-btn{
-  background:#25253a;
-  color:#eee;
-  border:1px solid #41415c;
-  border-radius:10px;
-  padding:9px 12px
-}
+    #googleButton {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+      margin: 18px 0;
+    }
 
-#profile{
-  font-size:12px;
-  color:#ddd;
-  max-width:180px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap
-}
+    .guest-btn, .send-btn {
+      border: 0;
+      background: linear-gradient(120deg, #7657ee, #4388ed);
+      color: white;
+      padding: 13px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
 
-main{
-  flex:1;
-  overflow-y:auto;
-  padding:22px 16px;
-  display:flex;
-  flex-direction:column;
-  gap:18px
-}
+    .guest-btn { width: 100%; margin-top: 12px; }
 
-.welcome{
-  text-align:center;
-  margin:auto 0;
-  padding:25px 10px
-}
+    .guest-btn:hover, .send-btn:hover { opacity: .88; }
 
-.welcome-icon{font-size:55px;margin-bottom:18px}
-.welcome h2{font-size:27px;margin-bottom:12px}
-.welcome p{color:#aaa;line-height:1.6;font-size:14px}
+    .small {
+      font-size: 12px;
+      color: #77778d;
+      margin-top: 22px;
+    }
 
-.suggestions{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:9px;
-  margin-top:23px
-}
+    #loginError {
+      color: #ff8585;
+      font-size: 13px;
+      margin-top: 12px;
+    }
 
-.suggestion{
-  background:#202038;
-  border:1px solid #383854;
-  color:#ddd;
-  padding:11px 14px;
-  border-radius:20px;
-  font-size:12px
-}
+    .app {
+      display: none;
+      height: 100vh;
+      width: 100%;
+    }
 
-.message{
-  max-width:82%;
-  padding:14px 16px;
-  border-radius:17px;
-  line-height:1.6;
-  font-size:14px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere
-}
+    .sidebar {
+      width: 250px;
+      background: #101019;
+      border-right: 1px solid #252535;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
-.user{
-  align-self:flex-end;
-  background:linear-gradient(135deg,#7045db,#4267d5);
-  border-bottom-right-radius:5px
-}
+    .sidebar .logo { font-size: 25px; }
 
-.bot{
-  align-self:flex-start;
-  background:#202033;
-  border:1px solid #34344b;
-  border-bottom-left-radius:5px
-}
+    .new-chat {
+      border: 1px solid #39394e;
+      background: #191925;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
 
-.typing{color:#aaa;font-size:13px;padding:8px}
+    .user-info {
+      margin-top: auto;
+      color: #aaaabe;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
 
-footer{
-  background:#171727;
-  border-top:1px solid #292940;
-  padding:15px;
-  padding-bottom:max(15px,env(safe-area-inset-bottom))
-}
+    .logout {
+      background: transparent;
+      color: #ff9999;
+      border: 1px solid #553333;
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+    }
 
-.input-area{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  background:#25253a;
-  border:1px solid #41415c;
-  border-radius:16px;
-  padding:7px 8px 7px 15px
-}
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
 
-textarea{
-  flex:1;
-  resize:none;
-  background:transparent;
-  border:none;
-  outline:none;
-  color:white;
-  font-size:14px;
-  font-family:inherit;
-  max-height:120px;
-  padding:10px 0
-}
+    .topbar {
+      height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 25px;
+      border-bottom: 1px solid #252535;
+      color: #c7c7d8;
+    }
 
-textarea::placeholder{color:#9292a8}
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 30px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
 
-#send{
-  width:43px;
-  height:43px;
-  border:0;
-  border-radius:13px;
-  background:linear-gradient(135deg,#8b5cf6,#4775ed);
-  color:white;
-  font-size:19px
-}
+    .welcome {
+      margin: auto;
+      text-align: center;
+      max-width: 500px;
+    }
 
-#send:disabled{opacity:.5}
+    .welcome h1 {
+      font-size: clamp(30px, 6vw, 48px);
+      margin-bottom: 10px;
+    }
 
-.footer-note{
-  text-align:center;
-  font-size:10px;
-  color:#77778d;
-  margin-top:10px
-}
+    .welcome p { color: #9999ae; }
 
-.overlay{
-  position:fixed;
-  inset:0;
-  background:#090914dd;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  z-index:5;
-  overflow-y:auto
-}
+    .message {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 
-.panel{
-  width:min(420px,100%);
-  background:#19192b;
-  border:1px solid #383854;
-  border-radius:20px;
-  padding:28px;
-  text-align:center;
-  box-shadow:0 20px 70px #0008;
-  margin:auto
-}
+    .message.user {
+      background: #1b1b2a;
+      border: 1px solid #303047;
+      border-radius: 16px;
+      padding: 14px 17px;
+    }
 
-.panel h2{font-size:25px;margin-bottom:10px}
+    .message.assistant {
+      padding: 5px 8px;
+    }
 
-.panel p{
-  color:#aaa;
-  font-size:14px;
-  line-height:1.5;
-  margin-bottom:20px
-}
+    .message-label {
+      color: #a99aff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      letter-spacing: 1px;
+    }
 
-.google-wrap{
-  display:flex;
-  justify-content:center;
-  margin:16px 0
-}
+    .composer-wrap {
+      padding: 15px 18px 22px;
+      border-top: 1px solid #252535;
+    }
 
-.guest-btn,.email-btn{
-  width:100%;
-  padding:13px;
-  border:1px solid #4b4b68;
-  border-radius:12px;
-  background:#292941;
-  color:white;
-  font-size:14px;
-  margin-top:8px
-}
+    .composer {
+      max-width: 780px;
+      margin: auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: #171722;
+      border: 1px solid #38384d;
+      border-radius: 16px;
+      padding: 10px;
+    }
 
-.email-btn{
-  background:linear-gradient(135deg,#8b5cf6,#4775ed);
-  border:0;
-  font-weight:bold
-}
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      padding: 9px;
+      min-height: 42px;
+      max-height: 150px;
+    }
 
-.auth-input{
-  width:100%;
-  padding:14px;
-  margin:7px 0;
-  border-radius:11px;
-  border:1px solid #41415c;
-  background:#10101c;
-  color:white;
-  outline:none;
-  font-size:14px
-}
+    textarea::placeholder { color: #77778c; }
 
-.auth-input:focus{border-color:#8b5cf6}
+    .send-btn { padding: 12px 17px; }
 
-.auth-divider{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:#77778d;
-  font-size:11px;
-  margin:20px 0
-}
+    .send-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
 
-.auth-divider:before,.auth-divider:after{
-  content:"";
-  flex:1;
-  height:1px;
-  background:#383854
-}
+    .disclaimer {
+      text-align: center;
+      color: #66667b;
+      font-size: 11px;
+      margin-top: 10px;
+    }
 
-.auth-message{
-  min-height:20px;
-  font-size:12px;
-  color:#aaa;
-  margin-top:12px;
-  overflow-wrap:anywhere
-}
+    .status {
+      color: #9999ae;
+      font-size: 12px;
+    }
 
-.auth-message.error{color:#fca5a5}
-.auth-message.success{color:#4ade80}
-
-.hidden{display:none!important}
-
-@media(max-width:500px){
-  header{height:65px}
-  .message{max-width:90%}
-  main{padding:16px 12px}
-  .welcome h2{font-size:24px}
-  #profile{max-width:90px}
-  .panel{padding:23px 18px}
-}
-</style>
+    @media (max-width: 650px) {
+      .sidebar { display: none; }
+      .topbar { padding: 0 15px; }
+      .chat { padding: 20px 13px; }
+      .composer-wrap { padding: 12px; }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="app">
-
-<header>
-  <div class="logo">N</div>
-
-  <div class="brand">
-    <h1>NOVA AI</h1>
-    <div class="status">Ready to help</div>
-  </div>
-
-  <div class="header-right">
-    <span id="profile">Guest mode</span>
-    <button class="small-btn" id="accountBtn">Sign in</button>
-  </div>
-</header>
-
-<main id="chat">
-
-  <div class="welcome" id="welcome">
-    <div class="welcome-icon">✦</div>
-    <h2>Welcome to NOVA AI</h2>
-
-    <p>
-      Your friendly AI assistant.<br>
-      Ask anything. Explore everything.
-    </p>
-
-    <div class="suggestions">
-      <button class="suggestion"
-        data-prompt="Tell me an interesting fact">
-        Interesting facts
-      </button>
-
-      <button class="suggestion"
-        data-prompt="Help me with my homework">
-        Homework help
-      </button>
-
-      <button class="suggestion"
-        data-prompt="Write a creative story">
-        Write a story
-      </button>
-    </div>
-  </div>
-
-</main>
-
-<footer>
-  <div class="input-area">
-    <textarea
-      id="message"
-      placeholder="Message NOVA AI..."
-      rows="1">
-    </textarea>
-
-    <button id="send" aria-label="Send message">➤</button>
-  </div>
-
-  <div class="footer-note">
-    NOVA AI • Powered by Google Gemini
-  </div>
-</footer>
-
-</div>
-
-<!-- LOGIN OVERLAY -->
-
-<div class="overlay" id="welcomeOverlay">
-
-  <div class="panel">
-
-    <div class="logo" style="margin:0 auto 16px">N</div>
-
-    <h2>Welcome to NOVA AI</h2>
-
-    <p>
-      Sign in to NOVA AI using Google or your email address.
-    </p>
-
-    <!-- GOOGLE LOGIN -->
-
-    <div class="google-wrap">
-      <div id="googleButton"></div>
-    </div>
-
-    <div class="auth-divider">OR CONTINUE WITH EMAIL</div>
-
-    <!-- EMAIL INPUT -->
-
-    <div id="emailSection">
-
-      <input
-        class="auth-input"
-        id="emailInput"
-        type="email"
-        placeholder="Enter your email address"
-        autocomplete="email"
-      >
-
-      <button class="email-btn" id="sendOtpButton">
-        Send OTP
-      </button>
-
-    </div>
-
-    <!-- OTP INPUT -->
-
-    <div id="otpSection" class="hidden">
-
-      <p>
-        Enter the 6-digit verification code sent to your email.
+  <!-- LOGIN SCREEN -->
+  <section class="screen" id="loginScreen">
+    <div class="login-card">
+      <div class="logo">NOVA AI</div>
+      <p class="subtitle">
+        Your AI assistant. Ask anything, explore ideas and get things done.
       </p>
 
-      <input
-        class="auth-input"
-        id="otpInput"
-        type="text"
-        inputmode="numeric"
-        maxlength="6"
-        placeholder="Enter 6-digit OTP"
-        autocomplete="one-time-code"
-      >
+      <div id="googleButton"></div>
 
-      <button class="email-btn" id="verifyOtpButton">
-        Verify OTP
+      <button class="guest-btn" id="guestButton">
+        Continue as Guest
       </button>
 
-      <button class="guest-btn" id="resendOtpButton">
-        Resend OTP
-      </button>
+      <div id="loginError"></div>
 
-      <button class="guest-btn" id="changeEmailButton">
-        Change email
-      </button>
-
+      <p class="small">
+        Sign in with Google or continue without an account.
+      </p>
     </div>
+  </section>
 
-    <div class="auth-divider">OR</div>
+  <!-- CHAT APP -->
+  <section class="app" id="appScreen">
 
-    <!-- GUEST LOGIN -->
+    <aside class="sidebar">
+      <div class="logo">NOVA</div>
 
-    <button class="guest-btn" id="continueGuest">
-      Continue as Guest
-    </button>
+      <button class="new-chat" id="newChatButton">
+        + New chat
+      </button>
 
-    <div id="authError" class="auth-message"></div>
+      <div class="user-info">
+        <div id="userName">Guest</div>
+        <div id="userEmail"></div>
+        <button class="logout" id="logoutButton">Sign out</button>
+      </div>
+    </aside>
 
-    <p style="font-size:11px;margin:18px 0 0;color:#77778d">
-      NOVA AI • Your friendly AI assistant
-    </p>
+    <main class="main">
+      <header class="topbar">
+        <strong>NOVA AI</strong>
+        <span class="status" id="status">Ready</span>
+      </header>
 
-  </div>
+      <div class="chat" id="chatArea">
+        <div class="welcome" id="welcome">
+          <h1>Hey, I'm NOVA.</h1>
+          <p>Your ideas start here. What would you like to explore?</p>
+        </div>
+      </div>
 
-</div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea
+            id="messageInput"
+            placeholder="Message NOVA..."
+            rows="1"
+          ></textarea>
+
+          <button class="send-btn" id="sendButton">Send</button>
+        </div>
+
+        <div class="disclaimer">
+          NOVA AI can make mistakes. Check important information.
+        </div>
+      </div>
+    </main>
+  </section>
 
 <script>
-const chat=document.getElementById("chat");
-const input=document.getElementById("message");
-const sendButton=document.getElementById("send");
-const welcome=document.getElementById("welcome");
-const overlay=document.getElementById("welcomeOverlay");
-const authError=document.getElementById("authError");
-const profile=document.getElementById("profile");
-const accountBtn=document.getElementById("accountBtn");
+  const loginScreen = document.getElementById("loginScreen");
+  const appScreen = document.getElementById("appScreen");
+  const chatArea = document.getElementById("chatArea");
+  const messageInput = document.getElementById("messageInput");
+  const sendButton = document.getElementById("sendButton");
+  const statusText = document.getElementById("status");
+  const loginError = document.getElementById("loginError");
 
-const emailInput=document.getElementById("emailInput");
-const otpInput=document.getElementById("otpInput");
-const emailSection=document.getElementById("emailSection");
-const otpSection=document.getElementById("otpSection");
+  let conversation = [];
+  let currentUser = null;
+  let googleClientId = "";
 
-const sendOtpButton=document.getElementById("sendOtpButton");
-const verifyOtpButton=document.getElementById("verifyOtpButton");
-const resendOtpButton=document.getElementById("resendOtpButton");
-const changeEmailButton=document.getElementById("changeEmailButton");
+  async function getConfig() {
+    try {
+      const response = await fetch("/api/config");
+      if (!response.ok) throw new Error("Could not load configuration.");
 
-let messages=[];
-let isLoading=false;
-let currentUser=null;
-let otpEmail="";
+      const config = await response.json();
+      googleClientId = config.googleClientId || config.clientId || "";
 
-function showAuthMessage(text,type=""){
-  authError.textContent=text;
-  authError.className="auth-message "+type;
-}
-
-function setUser(user){
-  if(!user){
-    throw new Error("Login succeeded but no user information was returned.");
-  }
-
-  currentUser=user;
-
-  profile.textContent=user.name||user.email||"NOVA User";
-  accountBtn.textContent="Sign out";
-
-  overlay.classList.add("hidden");
-
-  loadMessages();
-}
-
-function addMessage(text,type){
-  const bubble=document.createElement("div");
-
-  bubble.className="message "+type;
-  bubble.textContent=text;
-
-  chat.appendChild(bubble);
-  chat.scrollTop=chat.scrollHeight;
-
-  return bubble;
-}
-
-function renderSavedChat(){
-  chat.querySelectorAll(".message").forEach(el=>el.remove());
-
-  messages.forEach(m=>{
-    addMessage(
-      m.content,
-      m.role==="user"?"user":"bot"
-    );
-  });
-
-  welcome.style.display=messages.length?"none":"block";
-}
-
-function saveMessages(){
-  if(currentUser){
-    localStorage.setItem(
-      "nova_saved_"+currentUser.id,
-      JSON.stringify(messages)
-    );
-  }
-}
-
-function loadMessages(){
-  if(!currentUser)return;
-
-  try{
-    messages=JSON.parse(
-      localStorage.getItem("nova_saved_"+currentUser.id)||"[]"
-    );
-
-    if(!Array.isArray(messages))messages=[];
-
-  }catch{
-    messages=[];
-  }
-
-  renderSavedChat();
-}
-
-async function refreshAuth(){
-  try{
-    const r=await fetch("/api/auth/me",{
-      credentials:"same-origin"
-    });
-
-    const d=await r.json();
-
-    if(d.signedIn&&d.user){
-      setUser(d.user);
-    }
-
-  }catch(e){
-    console.error("Auth check failed:",e);
-  }
-}
-
-async function apiRequest(path,body){
-  const r=await fetch(path,{
-    method:"POST",
-    credentials:"same-origin",
-    headers:{
-      "Content-Type":"application/json"
-    },
-    body:JSON.stringify(body)
-  });
-
-  const d=await r.json().catch(()=>({}));
-
-  if(!r.ok){
-    throw new Error(
-      d.error||d.message||"Something went wrong."
-    );
-  }
-
-  return d;
-}
-
-// GOOGLE SIGN-IN
-
-async function handleGoogleCredential(response){
-  showAuthMessage("Signing in with Google...");
-
-  try{
-    const d=await apiRequest(
-      "/api/auth/google",
-      {credential:response.credential}
-    );
-
-    setUser(d.user);
-
-  }catch(e){
-    showAuthMessage(e.message,"error");
-  }
-}
-
-function initializeGoogle(){
-  if(
-    !window.google||
-    !window.google.accounts||
-    !window.google.accounts.id
-  ){
-    return false;
-  }
-
-  const clientId="381799638101-agijv6ueetb9511j78oirr11s9s48uht.apps.googleusercontent.com";
-
-  if(!clientId||clientId==="YOUR_GOOGLE_CLIENT_ID"){
-    showAuthMessage(
-      "Google Client ID is missing.",
-      "error"
-    );
-    return true;
-  }
-
-  google.accounts.id.initialize({
-    client_id:clientId,
-    callback:handleGoogleCredential
-  });
-
-  google.accounts.id.renderButton(
-    document.getElementById("googleButton"),
-    {
-      theme:"outline",
-      size:"large",
-      shape:"pill",
-      text:"signin_with"
-    }
-  );
-
-  return true;
-}
-
-// SEND EMAIL OTP
-
-async function sendOTP(){
-  const email=emailInput.value.trim().toLowerCase();
-
-  if(!email){
-    showAuthMessage("Please enter your email address.","error");
-    return;
-  }
-
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    showAuthMessage("Please enter a valid email address.","error");
-    return;
-  }
-
-  otpEmail=email;
-
-  sendOtpButton.disabled=true;
-  sendOtpButton.textContent="Sending...";
-
-  showAuthMessage("Sending your verification code...");
-
-  try{
-    await apiRequest(
-      "/api/auth/email/send-code",
-      {email:email}
-    );
-
-    emailSection.classList.add("hidden");
-    otpSection.classList.remove("hidden");
-
-    otpInput.value="";
-
-    showAuthMessage(
-      "OTP sent! Check your inbox and spam folder.",
-      "success"
-    );
-
-    otpInput.focus();
-
-  }catch(e){
-    showAuthMessage(e.message,"error");
-
-  }finally{
-    sendOtpButton.disabled=false;
-    sendOtpButton.textContent="Send OTP";
-  }
-}
-
-// VERIFY EMAIL OTP
-
-async function verifyOTP(){
-  const code=otpInput.value.trim();
-
-  if(!/^\d{6}$/.test(code)){
-    showAuthMessage(
-      "Please enter a valid 6-digit OTP.",
-      "error"
-    );
-    return;
-  }
-
-  verifyOtpButton.disabled=true;
-  verifyOtpButton.textContent="Verifying...";
-
-  showAuthMessage("Verifying your code...");
-
-  try{
-    const d=await apiRequest(
-      "/api/auth/email/verify-code",
-      {
-        email:otpEmail,
-        code:code
+      if (googleClientId) {
+        waitForGoogle();
+      } else {
+        loginError.textContent =
+          "Google Sign-In is not configured. Guest mode is available.";
       }
-    );
-
-    if(!d.user){
-      throw new Error(
-        "The server did not return user information."
-      );
+    } catch (error) {
+      loginError.textContent = error.message;
     }
-
-    showAuthMessage("Email verified successfully!","success");
-
-    setUser(d.user);
-
-  }catch(e){
-    showAuthMessage(e.message,"error");
-
-  }finally{
-    verifyOtpButton.disabled=false;
-    verifyOtpButton.textContent="Verify OTP";
   }
-}
 
-// RESEND OTP
+  function waitForGoogle() {
+    let attempts = 0;
 
-async function resendOTP(){
-  if(!otpEmail)return;
+    const timer = setInterval(() => {
+      attempts++;
 
-  resendOtpButton.disabled=true;
-  resendOtpButton.textContent="Sending...";
+      if (window.google?.accounts?.id) {
+        clearInterval(timer);
 
-  showAuthMessage("Requesting another OTP...");
+        google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleSignIn
+        });
 
-  try{
-    await apiRequest(
-      "/api/auth/email/send-code",
-      {email:otpEmail}
-    );
+        google.accounts.id.renderButton(
+          document.getElementById("googleButton"),
+          {
+            theme: "filled_black",
+            size: "large",
+            shape: "pill",
+            text: "signin_with",
+            width: 260
+          }
+        );
+      }
 
-    showAuthMessage(
-      "A new OTP has been sent to your email.",
-      "success"
-    );
-
-  }catch(e){
-    showAuthMessage(e.message,"error");
-
-  }finally{
-    resendOtpButton.disabled=false;
-    resendOtpButton.textContent="Resend OTP";
+      if (attempts > 40) {
+        clearInterval(timer);
+        loginError.textContent =
+          "Google Sign-In could not load. You can still continue as a guest.";
+      }
+    }, 250);
   }
-}
 
-// CHANGE EMAIL
+  async function handleGoogleSignIn(response) {
+    try {
+      loginError.textContent = "";
 
-function changeEmail(){
-  otpSection.classList.add("hidden");
-  emailSection.classList.remove("hidden");
+      const result = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          credential: response.credential,
+          idToken: response.credential
+        })
+      });
 
-  otpInput.value="";
-  otpEmail="";
+      const data = await result.json();
 
-  showAuthMessage("");
-}
+      if (!result.ok) {
+        throw new Error(data.error || "Google sign-in failed.");
+      }
 
-// GUEST MODE
-
-document.getElementById("continueGuest").addEventListener("click",()=>{
-  currentUser=null;
-  messages=[];
-
-  profile.textContent="Guest mode";
-  accountBtn.textContent="Sign in";
-
-  overlay.classList.add("hidden");
-
-  welcome.style.display="block";
-});
-
-// AUTH BUTTON EVENTS
-
-sendOtpButton.addEventListener("click",sendOTP);
-
-verifyOtpButton.addEventListener("click",verifyOTP);
-
-resendOtpButton.addEventListener("click",resendOTP);
-
-changeEmailButton.addEventListener("click",changeEmail);
-
-emailInput.addEventListener("keydown",e=>{
-  if(e.key==="Enter")sendOTP();
-});
-
-otpInput.addEventListener("keydown",e=>{
-  if(e.key==="Enter")verifyOTP();
-});
-
-otpInput.addEventListener("input",()=>{
-  otpInput.value=otpInput.value.replace(/\D/g,"").slice(0,6);
-});
-
-// INITIALIZE LOGIN
-
-window.addEventListener("load",()=>{
-  let tries=0;
-
-  const timer=setInterval(()=>{
-    tries++;
-
-    if(initializeGoogle()||tries>30){
-      clearInterval(timer);
+      currentUser = data.user || data;
+      showApp();
+    } catch (error) {
+      loginError.textContent = error.message;
     }
-  },200);
-
-  refreshAuth();
-});
-
-// ACCOUNT BUTTON
-
-accountBtn.addEventListener("click",async()=>{
-  if(!currentUser){
-    overlay.classList.remove("hidden");
-    initializeGoogle();
-    return;
   }
 
-  try{
-    await fetch("/api/auth/logout",{
-      method:"POST",
-      credentials:"same-origin"
+  function continueAsGuest() {
+    currentUser = {
+      name: "Guest",
+      email: "",
+      guest: true
+    };
+
+    showApp();
+  }
+
+  function showApp() {
+    loginScreen.style.display = "none";
+    appScreen.style.display = "flex";
+
+    document.getElementById("userName").textContent =
+      currentUser?.name || currentUser?.displayName || "Guest";
+
+    document.getElementById("userEmail").textContent =
+      currentUser?.email || "";
+
+    messageInput.focus();
+  }
+
+  function addMessage(role, content) {
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message " + role;
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = role === "user" ? "YOU" : "NOVA";
+
+    const text = document.createElement("div");
+    text.textContent = content;
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(text);
+    chatArea.appendChild(wrapper);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+    return text;
+  }
+
+  async function sendMessage() {
+    const message = messageInput.value.trim();
+    if (!message || sendButton.disabled) return;
+
+    messageInput.value = "";
+    messageInput.style.height = "42px";
+
+    addMessage("user", message);
+
+    conversation.push({
+      role: "user",
+      content: message
     });
-  }catch(e){
-    console.error(e);
+
+    sendButton.disabled = true;
+    statusText.textContent = "NOVA is thinking...";
+
+    const loadingText = addMessage("assistant", "Thinking...");
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: conversation
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Chat request failed.");
+      }
+
+      const reply =
+        data.reply ||
+        data.response ||
+        data.text ||
+        data.message;
+
+      if (typeof reply !== "string" || !reply.trim()) {
+        throw new Error("NOVA returned an empty response.");
+      }
+
+      loadingText.textContent = reply;
+
+      conversation.push({
+        role: "assistant",
+        content: reply
+      });
+
+      statusText.textContent = "Ready";
+
+    } catch (error) {
+      loadingText.textContent = "Error: " + error.message;
+
+      conversation.pop();
+      statusText.textContent = "Error";
+    } finally {
+      sendButton.disabled = false;
+      messageInput.focus();
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
   }
 
-  currentUser=null;
-  messages=[];
+  function newChat() {
+    conversation = [];
+    chatArea.innerHTML = `
+      <div class="welcome" id="welcome">
+        <h1>Hey, I'm NOVA.</h1>
+        <p>Your ideas start here. What would you like to explore?</p>
+      </div>
+    `;
+    statusText.textContent = "New chat";
+    messageInput.focus();
+  }
 
-  profile.textContent="Guest mode";
-  accountBtn.textContent="Sign in";
+  async function signOut() {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST"
+      });
+    } catch (error) {
+      console.warn("Sign-out request failed:", error);
+    }
 
-  chat.querySelectorAll(".message").forEach(el=>el.remove());
+    currentUser = null;
+    conversation = [];
 
-  welcome.style.display="block";
-});
+    appScreen.style.display = "none";
+    loginScreen.style.display = "flex";
+    loginError.textContent = "";
+  }
 
-// GEMINI CHAT
+  sendButton.addEventListener("click", sendMessage);
+  document.getElementById("guestButton").addEventListener("click", continueAsGuest);
+  document.getElementById("newChatButton").addEventListener("click", newChat);
+  document.getElementById("logoutButton").addEventListener("click", signOut);
 
-async function sendMessage(customText){
-  const text=(customText||input.value).trim();
-
-  if(!text||isLoading)return;
-
-  welcome.style.display="none";
-
-  input.value="";
-  input.style.height="auto";
-
-  addMessage(text,"user");
-
-  messages.push({
-    role:"user",
-    content:text
+  messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
   });
 
-  saveMessages();
-
-  isLoading=true;
-  sendButton.disabled=true;
-
-  const typing=addMessage(
-    "NOVA is thinking...",
-    "typing"
-  );
-
-  try{
-    const response=await fetch("/api/chat",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({messages})
-    });
-
-    const data=await response.json();
-
-    if(!response.ok){
-      throw new Error(
-        data.error||"Something went wrong."
-      );
-    }
-
-    if(!data.reply){
-      throw new Error(
-        "NOVA returned an empty response."
-      );
-    }
-
-    typing.remove();
-
-    addMessage(data.reply,"bot");
-
-    messages.push({
-      role:"assistant",
-      content:data.reply
-    });
-
-    saveMessages();
-
-  }catch(error){
-    typing.remove();
-
-    addMessage(
-      "Sorry! I couldn't connect to NOVA AI.\n\n"+
-      error.message+
-      "\n\nPlease try again.",
-      "bot"
-    );
-
-    messages.pop();
-    saveMessages();
-
-  }finally{
-    isLoading=false;
-    sendButton.disabled=false;
-    input.focus();
-  }
-}
-
-sendButton.addEventListener("click",()=>{
-  sendMessage();
-});
-
-input.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.shiftKey){
-    e.preventDefault();
-    sendMessage();
-  }
-});
-
-input.addEventListener("input",()=>{
-  input.style.height="auto";
-
-  input.style.height=
-    Math.min(input.scrollHeight,120)+"px";
-});
-
-document.querySelectorAll(".suggestion").forEach(b=>{
-  b.addEventListener("click",()=>{
-    sendMessage(b.dataset.prompt);
+  messageInput.addEventListener("input", () => {
+    messageInput.style.height = "42px";
+    messageInput.style.height =
+      Math.min(messageInput.scrollHeight, 150) + "px";
   });
-});
 
+  getConfig();
 </script>
+
 </body>
 </html>
