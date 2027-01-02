@@ -11,11 +11,16 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// ENVIRONMENT VARIABLES
+
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 const OTP_SECRET = process.env.OTP_SECRET;
+
+const EMAIL_USER = process.env.EMAIL_USER;
+const EMAIL_APP_PASSWORD = process.env.EMAIL_APP_PASSWORD;
 
 if (process.env.NODE_ENV === "production") {
   if (!SESSION_SECRET) {
@@ -32,6 +37,8 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
 
+// SESSION
+
 app.use(session({
   name: "nova.sid",
   secret: SESSION_SECRET || "development-only-change-this-secret",
@@ -47,22 +54,20 @@ app.use(session({
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// GMAIL CONFIGURATION
-
-const EMAIL_USER = process.env.EMAIL_USER;
-const EMAIL_APP_PASSWORD = process.env.EMAIL_APP_PASSWORD;
+// GMAIL SMTP - PORT 587
 
 const mailer = nodemailer.createTransport({
   host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
+  port: 587,
+  secure: false,
   auth: {
     user: EMAIL_USER,
     pass: EMAIL_APP_PASSWORD
   },
-  connectionTimeout: 15000,
-  greetingTimeout: 15000,
-  socketTimeout: 20000
+  connectionTimeout: 30000,
+  greetingTimeout: 30000,
+  socketTimeout: 30000,
+  requireTLS: true
 });
 
 // OTP STORAGE
@@ -109,7 +114,11 @@ app.get("/api/health", (req, res) => {
     status: "online",
     provider: "Google Gemini",
     model: MODEL,
-    emailConfigured: Boolean(EMAIL_USER && EMAIL_APP_PASSWORD)
+    emailConfigured: Boolean(
+      EMAIL_USER &&
+      EMAIL_APP_PASSWORD &&
+      OTP_SECRET
+    )
   });
 });
 
@@ -222,8 +231,6 @@ app.post("/api/auth/email/send-code", async (req, res) => {
       .toString()
       .padStart(6, "0");
 
-    // Send email first. Only save OTP after successful delivery.
-
     const mailResult = await mailer.sendMail({
       from: `"NOVA AI" <${EMAIL_USER}>`,
       to: email,
@@ -245,7 +252,7 @@ app.post("/api/auth/email/send-code", async (req, res) => {
       `
     });
 
-    console.log("OTP email accepted by Gmail:", {
+    console.log("OTP email accepted:", {
       messageId: mailResult.messageId,
       accepted: mailResult.accepted
     });
@@ -274,8 +281,6 @@ app.post("/api/auth/email/send-code", async (req, res) => {
     });
 
   } catch (error) {
-    // Detailed diagnostic logging. Never log passwords or OTPs.
-
     console.error("EMAIL ERROR DETAILS:", {
       message: error.message,
       code: error.code,
