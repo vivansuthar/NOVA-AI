@@ -1,8 +1,8 @@
 
 {
   "name": "nova-ai",
-  "version": "1.1.0",
-  "description": "NOVA AI Gemini chatbot with Google Sign-In, email login and guest mode",
+  "version": "1.2.0",
+  "description": "NOVA AI Gemini chatbot with Google Sign-In and guest mode",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,8 +11,6 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "express-session": "^1.18.1",
-    "google-auth-library": "^9.15.1",
-    "nodemailer": "^6.10.1"
+    "google-auth-library": "^9.15.1"
   }
 }
-
