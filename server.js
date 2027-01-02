@@ -12,27 +12,22 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-helium";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const SESSION_SECRET = process.env.SESSION_SECRET;
-const OTP_SECRET = process.env.OTP_SECRET || SESSION_SECRET;
+const OTP_SECRET = process.env.OTP_SECRET;
 
-if (process.env.NODE_ENV === "production" && !SESSION_SECRET) {
-  throw new Error("SESSION_SECRET must be configured.");
+if (process.env.NODE_ENV === "production") {
+  if (!SESSION_SECRET) {
+    throw new Error("SESSION_SECRET must be configured.");
+  }
+
+  if (!OTP_SECRET) {
+    throw new Error("OTP_SECRET must be configured.");
+  }
 }
 
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
-
-// Gmail configuration
-const mailer = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_APP_PASSWORD
-  }
-});
 
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
@@ -52,7 +47,26 @@ app.use(session({
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// Temporary OTP storage (cleared if the server restarts)
+// GMAIL CONFIGURATION
+
+const EMAIL_USER = process.env.EMAIL_USER;
+const EMAIL_APP_PASSWORD = process.env.EMAIL_APP_PASSWORD;
+
+const mailer = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: EMAIL_USER,
+    pass: EMAIL_APP_PASSWORD
+  },
+  connectionTimeout: 15000,
+  greetingTimeout: 15000,
+  socketTimeout: 20000
+});
+
+// OTP STORAGE
+
 const otpStore = new Map();
 const sendLimits = new Map();
 
@@ -88,15 +102,19 @@ function regenerateSession(req, user) {
   });
 }
 
+// HEALTH CHECK
+
 app.get("/api/health", (req, res) => {
   res.json({
     status: "online",
     provider: "Google Gemini",
-    model: MODEL
+    model: MODEL,
+    emailConfigured: Boolean(EMAIL_USER && EMAIL_APP_PASSWORD)
   });
 });
 
-// Current login
+// CURRENT USER
+
 app.get("/api/auth/me", (req, res) => {
   if (!req.session.user) {
     return res.json({ signedIn: false });
@@ -109,6 +127,7 @@ app.get("/api/auth/me", (req, res) => {
 });
 
 // GOOGLE SIGN-IN
+
 app.post("/api/auth/google", async (req, res) => {
   try {
     if (!GOOGLE_CLIENT_ID) {
@@ -148,6 +167,7 @@ app.post("/api/auth/google", async (req, res) => {
     await regenerateSession(req, user);
 
     res.json({ signedIn: true, user });
+
   } catch (error) {
     console.error("Google sign-in error:", error.message);
 
@@ -158,9 +178,12 @@ app.post("/api/auth/google", async (req, res) => {
 });
 
 // SEND EMAIL OTP
+
 app.post("/api/auth/email/send-code", async (req, res) => {
   try {
-    const email = String(req.body?.email || "").trim().toLowerCase();
+    const email = String(req.body?.email || "")
+      .trim()
+      .toLowerCase();
 
     if (!validEmail(email)) {
       return res.status(400).json({
@@ -168,9 +191,9 @@ app.post("/api/auth/email/send-code", async (req, res) => {
       });
     }
 
-    if (!process.env.EMAIL_USER ||
-        !process.env.EMAIL_APP_PASSWORD ||
-        !OTP_SECRET) {
+    if (!EMAIL_USER || !EMAIL_APP_PASSWORD || !OTP_SECRET) {
+      console.error("Email configuration is incomplete.");
+
       return res.status(500).json({
         error: "Email login is not configured on the server."
       });
@@ -185,8 +208,11 @@ app.post("/api/auth/email/send-code", async (req, res) => {
       });
     }
 
-    if (previous && now - previous.windowStart < 60 * 60 * 1000 &&
-        previous.count >= 5) {
+    if (
+      previous &&
+      now - previous.windowStart < 60 * 60 * 1000 &&
+      previous.count >= 5
+    ) {
       return res.status(429).json({
         error: "Too many codes requested. Try again later."
       });
@@ -196,14 +222,18 @@ app.post("/api/auth/email/send-code", async (req, res) => {
       .toString()
       .padStart(6, "0");
 
-    await mailer.sendMail({
-      from: `"NOVA AI" <${process.env.EMAIL_USER}>`,
+    // Send email first. Only save OTP after successful delivery.
+
+    const mailResult = await mailer.sendMail({
+      from: `"NOVA AI" <${EMAIL_USER}>`,
       to: email,
       subject: "Your NOVA AI verification code",
+
       text:
         `Your NOVA AI verification code is: ${code}\n\n` +
         `This code expires in 5 minutes.\n` +
         `If you did not request this code, ignore this email.`,
+
       html: `
         <div style="font-family:Arial,sans-serif;padding:25px">
           <h2>Welcome to NOVA AI</h2>
@@ -213,6 +243,11 @@ app.post("/api/auth/email/send-code", async (req, res) => {
           <p>If you did not request this code, ignore this email.</p>
         </div>
       `
+    });
+
+    console.log("OTP email accepted by Gmail:", {
+      messageId: mailResult.messageId,
+      accepted: mailResult.accepted
     });
 
     otpStore.set(email, {
@@ -239,7 +274,15 @@ app.post("/api/auth/email/send-code", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Email sending error:", error.message);
+    // Detailed diagnostic logging. Never log passwords or OTPs.
+
+    console.error("EMAIL ERROR DETAILS:", {
+      message: error.message,
+      code: error.code,
+      command: error.command,
+      response: error.response,
+      responseCode: error.responseCode
+    });
 
     res.status(500).json({
       error: "Could not send the verification email. Please try again."
@@ -248,9 +291,13 @@ app.post("/api/auth/email/send-code", async (req, res) => {
 });
 
 // VERIFY EMAIL OTP
+
 app.post("/api/auth/email/verify-code", async (req, res) => {
   try {
-    const email = String(req.body?.email || "").trim().toLowerCase();
+    const email = String(req.body?.email || "")
+      .trim()
+      .toLowerCase();
+
     const code = String(req.body?.code || "").trim();
 
     if (!validEmail(email) || !/^\d{6}$/.test(code)) {
@@ -295,7 +342,7 @@ app.post("/api/auth/email/verify-code", async (req, res) => {
     const user = {
       id: "email:" + email,
       name: email.split("@")[0],
-      email: email,
+      email,
       picture: ""
     };
 
@@ -316,6 +363,7 @@ app.post("/api/auth/email/verify-code", async (req, res) => {
 });
 
 // LOGOUT
+
 app.post("/api/auth/logout", (req, res) => {
   req.session.destroy(err => {
     if (err) {
@@ -325,11 +373,13 @@ app.post("/api/auth/logout", (req, res) => {
     }
 
     res.clearCookie("nova.sid");
+
     res.json({ signedIn: false });
   });
 });
 
 // GEMINI CHAT
+
 app.post("/api/chat", async (req, res) => {
   try {
     if (!API_KEY) {
@@ -417,7 +467,7 @@ Assistant:`;
     res.json({ reply });
 
   } catch (error) {
-    console.error("Nova AI server error:", error);
+    console.error("Nova AI server error:", error.message);
 
     res.status(500).json({
       error: "Could not connect to Gemini."
@@ -425,7 +475,10 @@ Assistant:`;
   }
 });
 
+// START SERVER
+
 app.listen(PORT, () => {
   console.log(`Nova AI is running at http://localhost:${PORT}`);
   console.log(`AI provider: Google Gemini (${MODEL})`);
+  console.log(`Email sender configured: ${Boolean(EMAIL_USER)}`);
 });
