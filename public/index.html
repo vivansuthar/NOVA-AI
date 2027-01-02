@@ -142,8 +142,8 @@ async function handleGoogleCredential(response){
 }
 function initializeGoogle(){
   if(!window.google||!window.google.accounts||!window.google.accounts.id)return false;
-  const clientId="YOUR_GOOGLE_CLIENT_ID";
-  if(!clientId||clientId==="YOUR_GOOGLE_CLIENT_ID"){
+  const clientId="381799638101-agijv6ueetb9511j78oirr11s9s48uht.apps.googleusercontent.com";
+  if(!clientId||clientId==="381799638101-agijv6ueetb9511j78oirr11s9s48uht.apps.googleusercontent.com"){
     authError.textContent="Add your Google Client ID in public/index.html before deploying.";
     return true;
   }
