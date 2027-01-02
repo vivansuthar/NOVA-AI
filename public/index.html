@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,20 +9,24 @@
 <meta name="theme-color" content="#10101c">
 <link rel="manifest" href="/manifest.json">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#10101c;color:#fff;height:100dvh;overflow:hidden}
 .app{display:flex;flex-direction:column;height:100dvh;max-width:950px;margin:auto}
 header{height:72px;padding:0 18px;display:flex;align-items:center;gap:13px;background:#171727;border-bottom:1px solid #292940}
 .logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);display:grid;place-items:center;font-size:22px;font-weight:bold}
-.brand h1{font-size:20px;letter-spacing:2px}.status{font-size:11px;color:#4ade80;margin-top:4px}
+.brand h1{font-size:20px;letter-spacing:2px}
+.status{font-size:11px;color:#4ade80;margin-top:4px}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 button{cursor:pointer}
 .small-btn{background:#25253a;color:#eee;border:1px solid #41415c;border-radius:10px;padding:9px 12px}
 #profile{font-size:12px;color:#ddd;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{flex:1;overflow-y:auto;padding:22px 16px;display:flex;flex-direction:column;gap:18px}
-.welcome{text-align:center;margin:auto 0;padding:25px 10px}.welcome-icon{font-size:55px;margin-bottom:18px}
-.welcome h2{font-size:27px;margin-bottom:12px}.welcome p{color:#aaa;line-height:1.6;font-size:14px}
+.welcome{text-align:center;margin:auto 0;padding:25px 10px}
+.welcome-icon{font-size:55px;margin-bottom:18px}
+.welcome h2{font-size:27px;margin-bottom:12px}
+.welcome p{color:#aaa;line-height:1.6;font-size:14px}
 .suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:23px}
 .suggestion{background:#202038;border:1px solid #383854;color:#ddd;padding:11px 14px;border-radius:20px;font-size:12px}
 .message{max-width:82%;padding:14px 16px;border-radius:17px;line-height:1.6;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -33,29 +38,43 @@ footer{background:#171727;border-top:1px solid #292940;padding:15px;padding-bott
 textarea{flex:1;resize:none;background:transparent;border:none;outline:none;color:white;font-size:14px;font-family:inherit;max-height:120px;padding:10px 0}
 textarea::placeholder{color:#9292a8}
 #send{width:43px;height:43px;border:0;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#4775ed);color:white;font-size:19px}
-#send:disabled{opacity:.5}.footer-note{text-align:center;font-size:10px;color:#77778d;margin-top:10px}
+#send:disabled{opacity:.5}
+.footer-note{text-align:center;font-size:10px;color:#77778d;margin-top:10px}
 .overlay{position:fixed;inset:0;background:#090914dd;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
 .panel{width:min(420px,100%);background:#19192b;border:1px solid #383854;border-radius:20px;padding:28px;text-align:center;box-shadow:0 20px 70px #0008}
-.panel h2{font-size:25px;margin-bottom:10px}.panel p{color:#aaa;font-size:14px;line-height:1.5;margin-bottom:20px}
+.panel h2{font-size:25px;margin-bottom:10px}
+.panel p{color:#aaa;font-size:14px;line-height:1.5;margin-bottom:20px}
 .google-wrap{display:flex;justify-content:center;margin:16px 0}
 .guest-btn{width:100%;padding:13px;border:1px solid #4b4b68;border-radius:12px;background:#292941;color:white;font-size:14px;margin-top:8px}
 .hidden{display:none!important}
-@media(max-width:500px){header{height:65px}.message{max-width:90%}main{padding:16px 12px}.welcome h2{font-size:24px}#profile{max-width:90px}}
+@media(max-width:500px){
+header{height:65px}
+.message{max-width:90%}
+main{padding:16px 12px}
+.welcome h2{font-size:24px}
+#profile{max-width:90px}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
 <header>
   <div class="logo">N</div>
-  <div class="brand"><h1>NOVA AI</h1><div class="status">Ready to help</div></div>
+  <div class="brand">
+    <h1>NOVA AI</h1>
+    <div class="status">Ready to help</div>
+  </div>
   <div class="header-right">
     <span id="profile">Guest mode</span>
     <button class="small-btn" id="accountBtn">Sign in</button>
   </div>
 </header>
+
 <main id="chat">
   <div class="welcome" id="welcome">
-    <div class="welcome-icon">✦</div><h2>Welcome to NOVA AI</h2>
+    <div class="welcome-icon">✦</div>
+    <h2>Welcome to NOVA AI</h2>
     <p>Your friendly AI assistant.<br>Ask anything. Explore everything.</p>
     <div class="suggestions">
       <button class="suggestion" data-prompt="Tell me an interesting fact">Interesting facts</button>
@@ -64,6 +83,7 @@ textarea::placeholder{color:#9292a8}
     </div>
   </div>
 </main>
+
 <footer>
   <div class="input-area">
     <textarea id="message" placeholder="Message NOVA AI..." rows="1"></textarea>
@@ -93,6 +113,7 @@ const overlay=document.getElementById("welcomeOverlay");
 const authError=document.getElementById("authError");
 const profile=document.getElementById("profile");
 const accountBtn=document.getElementById("accountBtn");
+
 let messages=[];
 let isLoading=false;
 let currentUser=null;
@@ -105,87 +126,204 @@ function addMessage(text,type){
   chat.scrollTop=chat.scrollHeight;
   return bubble;
 }
+
 function renderSavedChat(){
   chat.querySelectorAll(".message").forEach(el=>el.remove());
   messages.forEach(m=>addMessage(m.content,m.role==="user"?"user":"bot"));
   welcome.style.display=messages.length?"none":"block";
 }
+
 function saveMessages(){
-  if(currentUser) localStorage.setItem("nova_saved_"+currentUser.id,JSON.stringify(messages));
+  if(currentUser){
+    localStorage.setItem("nova_saved_"+currentUser.id,JSON.stringify(messages));
+  }
 }
+
 function loadMessages(){
   if(!currentUser)return;
-  try{messages=JSON.parse(localStorage.getItem("nova_saved_"+currentUser.id)||"[]");}
-  catch{messages=[];}
+  try{
+    messages=JSON.parse(localStorage.getItem("nova_saved_"+currentUser.id)||"[]");
+  }catch{
+    messages=[];
+  }
   renderSavedChat();
 }
+
 async function refreshAuth(){
   try{
     const r=await fetch("/api/auth/me",{credentials:"same-origin"});
     const d=await r.json();
-    if(d.signedIn){currentUser=d.user;profile.textContent=d.user.name;accountBtn.textContent="Sign out";loadMessages();}
-  }catch(e){}
+    if(d.signedIn){
+      currentUser=d.user;
+      profile.textContent=d.user.name;
+      accountBtn.textContent="Sign out";
+      overlay.classList.add("hidden");
+      loadMessages();
+    }
+  }catch(e){
+    console.error("Auth check failed:",e);
+  }
 }
+
 async function handleGoogleCredential(response){
   authError.textContent="";
   try{
     const r=await fetch("/api/auth/google",{
-      method:"POST",credentials:"same-origin",
+      method:"POST",
+      credentials:"same-origin",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({credential:response.credential})
     });
+
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||"Sign-in failed.");
-    currentUser=d.user;profile.textContent=d.user.name;accountBtn.textContent="Sign out";
-    overlay.classList.add("hidden");loadMessages();
-  }catch(e){authError.textContent=e.message;}
+
+    currentUser=d.user;
+    profile.textContent=d.user.name;
+    accountBtn.textContent="Sign out";
+    overlay.classList.add("hidden");
+    loadMessages();
+  }catch(e){
+    authError.textContent=e.message;
+  }
 }
+
 function initializeGoogle(){
-  if(!window.google||!window.google.accounts||!window.google.accounts.id)return false;
+  if(!window.google||!window.google.accounts||!window.google.accounts.id){
+    return false;
+  }
+
   const clientId="381799638101-agijv6ueetb9511j78oirr11s9s48uht.apps.googleusercontent.com";
-  if(!clientId||clientId==="381799638101-agijv6ueetb9511j78oirr11s9s48uht.apps.googleusercontent.com"){
+
+  // FIXED: Only reject an empty ID or the original placeholder.
+  if(!clientId || clientId==="YOUR_GOOGLE_CLIENT_ID"){
     authError.textContent="Add your Google Client ID in public/index.html before deploying.";
     return true;
   }
-  google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential});
-  google.accounts.id.renderButton(document.getElementById("googleButton"),{theme:"outline",size:"large",shape:"pill",text:"signin_with"});
+
+  google.accounts.id.initialize({
+    client_id:clientId,
+    callback:handleGoogleCredential
+  });
+
+  google.accounts.id.renderButton(
+    document.getElementById("googleButton"),
+    {theme:"outline",size:"large",shape:"pill",text:"signin_with"}
+  );
+
   return true;
 }
+
 window.addEventListener("load",()=>{
   let tries=0;
-  const timer=setInterval(()=>{tries++;if(initializeGoogle()||tries>30)clearInterval(timer);},200);
+  const timer=setInterval(()=>{
+    tries++;
+    if(initializeGoogle()||tries>30){
+      clearInterval(timer);
+    }
+  },200);
+
   refreshAuth();
 });
-document.getElementById("continueGuest").addEventListener("click",()=>overlay.classList.add("hidden"));
-accountBtn.addEventListener("click",async()=>{
-  if(!currentUser){overlay.classList.remove("hidden");initializeGoogle();return;}
-  await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});
-  currentUser=null;messages=[];profile.textContent="Guest mode";accountBtn.textContent="Sign in";
-  chat.querySelectorAll(".message").forEach(el=>el.remove());welcome.style.display="block";
+
+document.getElementById("continueGuest").addEventListener("click",()=>{
+  overlay.classList.add("hidden");
 });
+
+accountBtn.addEventListener("click",async()=>{
+  if(!currentUser){
+    overlay.classList.remove("hidden");
+    initializeGoogle();
+    return;
+  }
+
+  await fetch("/api/auth/logout",{
+    method:"POST",
+    credentials:"same-origin"
+  });
+
+  currentUser=null;
+  messages=[];
+  profile.textContent="Guest mode";
+  accountBtn.textContent="Sign in";
+
+  chat.querySelectorAll(".message").forEach(el=>el.remove());
+  welcome.style.display="block";
+});
+
 async function sendMessage(customText){
   const text=(customText||input.value).trim();
+
   if(!text||isLoading)return;
-  welcome.style.display="none";input.value="";input.style.height="auto";
-  addMessage(text,"user");messages.push({role:"user",content:text});saveMessages();
-  isLoading=true;sendButton.disabled=true;
+
+  welcome.style.display="none";
+  input.value="";
+  input.style.height="auto";
+
+  addMessage(text,"user");
+  messages.push({role:"user",content:text});
+  saveMessages();
+
+  isLoading=true;
+  sendButton.disabled=true;
+
   const typing=addMessage("NOVA is thinking...","typing");
+
   try{
-    const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+    const response=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages})
+    });
+
     const data=await response.json();
+
     if(!response.ok)throw new Error(data.error||"Something went wrong.");
     if(!data.reply)throw new Error("NOVA returned an empty response.");
-    typing.remove();addMessage(data.reply,"bot");
-    messages.push({role:"assistant",content:data.reply});saveMessages();
+
+    typing.remove();
+    addMessage(data.reply,"bot");
+
+    messages.push({role:"assistant",content:data.reply});
+    saveMessages();
+
   }catch(error){
-    typing.remove();addMessage("Sorry! I couldn't connect to NOVA AI.\n\n"+error.message+"\n\nPlease try again.","bot");
-    messages.pop();saveMessages();
-  }finally{isLoading=false;sendButton.disabled=false;input.focus();}
+    typing.remove();
+
+    addMessage(
+      "Sorry! I couldn't connect to NOVA AI.\n\n"+
+      error.message+
+      "\n\nPlease try again.",
+      "bot"
+    );
+
+    messages.pop();
+    saveMessages();
+
+  }finally{
+    isLoading=false;
+    sendButton.disabled=false;
+    input.focus();
+  }
 }
+
 sendButton.addEventListener("click",()=>sendMessage());
-input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
-input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";});
-document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>sendMessage(b.dataset.prompt)));
+
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+input.addEventListener("input",()=>{
+  input.style.height="auto";
+  input.style.height=Math.min(input.scrollHeight,120)+"px";
+});
+
+document.querySelectorAll(".suggestion").forEach(b=>{
+  b.addEventListener("click",()=>sendMessage(b.dataset.prompt));
+});
 </script>
 </body>
 </html>
